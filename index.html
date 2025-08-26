@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Give Me a Chance? 🥺</title>
+  <style>
+    :root{
+      --bg:#0f1226;--card:#171a35;--text:#e8ebff;--muted:#a6acec;--accent:#8b5cf6;--accent2:#22d3ee;--yes:#22c55e;--no:#ef4444
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;display:grid;place-items:center;background:radial-gradient(1200px 700px at 10% 10%,#1a1e48 0,#0f1226 60%);
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;color:var(--text)
+    }
+    .card{
+      width:min(92vw,520px);background:linear-gradient(180deg,var(--card),#12152c);
+      border-radius:24px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.06)
+    }
+    h1{margin:0 0 8px;font-size:clamp(22px,5vw,30px);font-weight:800;letter-spacing:.2px}
+    p{margin:0 0 16px;color:var(--muted)}
+    .question{font-size:clamp(20px,5vw,26px);font-weight:700;margin:14px 0 20px}
+    .buttons{display:flex;gap:12px;flex-wrap:wrap}
+    button{
+      appearance:none;border:none;border-radius:999px;padding:12px 18px;font-size:16px;font-weight:700;cursor:pointer;
+      transition:transform .12s ease, box-shadow .2s ease, background .2s ease, color .2s ease
+    }
+    .yes{background:var(--yes);color:#05270f;box-shadow:0 8px 24px rgba(34,197,94,.35)}
+    .yes:hover{transform:translateY(-1px)}
+    .no{background:var(--no);color:#2b0a0a;box-shadow:0 8px 24px rgba(239,68,68,.35)}
+    .no:hover{transform:translateY(-1px)}
+
+    .counter{font-size:12px;color:var(--muted);opacity:.8;margin-top:4px}
+
+    .shake{animation:shake .35s ease}
+    @keyframes shake{
+      0%,100%{transform:translateX(0)}
+      20%{transform:translateX(-8px)}
+      40%{transform:translateX(8px)}
+      60%{transform:translateX(-6px)}
+      80%{transform:translateX(6px)}
+    }
+
+    .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+    .confetti i{position:absolute;width:10px;height:18px;opacity:.9;border-radius:2px}
+  </style>
+</head>
+<body>
+  <main class="card" id="card">
+    <h1>Hi! Quick question…</h1>
+    <p>I've been practicing this speech forever. So um…</p>
+    <div class="question" id="question">Will you give me a chance? 🥺</div>
+    <div class="buttons">
+      <button class="yes" id="yesBtn">Yes, of course! 💚</button>
+      <button class="no" id="noBtn">No</button>
+    </div>
+    <div class="counter" id="counter">Attempts so far: 0</div>
+  </main>
+
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+  <script>
+    const questionEl = document.getElementById('question');
+    const card = document.getElementById('card');
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const counter = document.getElementById('counter');
+    const confetti = document.getElementById('confetti');
+
+    const messages = [
+      'Will you give me a chance? 🥺',
+      'Are you sure? I make great snacks. 🍪',
+      'What if I say please… pretty please? 🥺👉👈',
+      'Okay but consider: unlimited memes. 📱',
+      'Plot twist: saying “Yes” grants good luck. ✨',
+      'Last call before I cry in 4K. 😭',
+      'Fine… I will ask again. Will you give me a chance? 🥺'
+    ];
+
+    let attempts = 0;
+    let msgIndex = 0;
+
+    function updateCounter(){
+      counter.textContent = `Attempts so far: ${attempts}`;
+    }
+
+    function cycleMessage(){
+      msgIndex = (msgIndex + 1) % messages.length;
+      questionEl.textContent = messages[msgIndex];
+    }
+
+    function nudgeButton(btn){
+      const x = (Math.random()*40 - 20).toFixed(0);
+      const y = (Math.random()*24 - 12).toFixed(0);
+      btn.style.transform = `translate(${x}px, ${y}px)`;
+      setTimeout(()=>{ btn.style.transform = ''; }, 250);
+    }
+
+    noBtn.addEventListener('click', () => {
+      attempts++;
+      updateCounter();
+      cycleMessage();
+      card.classList.remove('shake');
+      // Force reflow to restart animation
+      void card.offsetWidth;
+      card.classList.add('shake');
+      nudgeButton(noBtn);
+      // Re-ask immediately: the card never closes until "Yes"
+    });
+
+    yesBtn.addEventListener('click', () => {
+      celebrate();
+      document.body.innerHTML = `
+        <div style="display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px;">
+          <div class="card" style="padding:36px;">
+            <h1 style="font-size:clamp(26px,6vw,40px);margin:0 0 12px;">YAY! You said YES! 💚</h1>
+            <p style="color:var(--muted);margin:0 0 16px;">Best decision ever. Coffee/ice cream on me. ☕🍦</p>
+            <button class="yes" style="font-size:18px;padding:14px 22px;" onclick="location.reload()">Ask Again</button>
+          </div>
+        </div>`;
+    });
+
+    function celebrate(){
+      // quick confetti burst
+      for (let i = 0; i < 120; i++) {
+        const piece = document.createElement('i');
+        const hue = Math.floor(Math.random()*360);
+        piece.style.background = `hsl(${hue} 90% 60%)`;
+        piece.style.left = Math.random()*100 + 'vw';
+        piece.style.top = '-20px';
+        const fall = 800 + Math.random()*1200;
+        const delay = Math.random()*200;
+        const rotate = Math.random()*720 - 360;
+        piece.animate([
+          { transform:`translateY(0) rotate(0deg)`, opacity:1 },
+          { transform:`translateY(100vh) rotate(${rotate}deg)`, opacity:1 }
+        ], { duration: fall, delay, easing:'cubic-bezier(.2,.8,.2,1)' });
+        confetti.appendChild(piece);
+        setTimeout(()=> piece.remove(), fall+delay+100);
+      }
+    }
+
+    // Accessibility: trap focus within the card while asking
+    const focusables = () => [...document.querySelectorAll('button')];
+    document.addEventListener('keydown', (e)=>{
+      if(e.key !== 'Tab') return;
+      const items = focusables();
+      const first = items[0];
+      const last = items[items.length-1];
+      if(e.shiftKey && document.activeElement === first){
+        last.focus(); e.preventDefault();
+      } else if(!e.shiftKey && document.activeElement === last){
+        first.focus(); e.preventDefault();
+      }
+    });
+  </script>
+</body>
+</html>
